@@ -1,7 +1,7 @@
 use serde_json::Value;
 use std::{
     ffi::OsString,
-    io,
+    fs, io,
     path::{Path, PathBuf},
 };
 
@@ -142,6 +142,36 @@ impl Tools {
     }
 }
 
+pub fn prepare_encoder_master(path: &Path) -> io::Result<()> {
+    let header = fs::read_to_string(path)?;
+    let compatible = encoder_compatible_header(&header);
+    if compatible != header {
+        fs::write(path, compatible)?;
+    }
+    Ok(())
+}
+
+fn encoder_compatible_header(header: &str) -> String {
+    // Harletty 0.9.0 writes these labels as plain scalars. The pinned encoder
+    // rejects them and uses the bed and object metadata to render the audio.
+    header
+        .split_inclusive('\n')
+        .filter(|line| {
+            !matches!(
+                line.trim().strip_prefix("sourceCodec: "),
+                Some(
+                    "DTS:X-7.1.4+1"
+                        | "DTS:X-7.1.4+2"
+                        | "DTS:X-7.1.4+3"
+                        | "DTS:X-7.1.4+4"
+                        | "DTS:X-7.1.4+5"
+                        | "DTS:X-5.1+1"
+                )
+            )
+        })
+        .collect()
+}
+
 pub fn has_complete_truehd_presentations(summary: &str) -> bool {
     summary.lines().any(|line| {
         line.trim_start()
@@ -185,4 +215,30 @@ pub fn validate_output(info: &Value, preset: Preset) -> bool {
                     && info["spatial"]["kind"] == "atmos"
             }
         }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::encoder_compatible_header;
+
+    #[test]
+    fn removes_only_unsupported_source_codec_from_decoder_headers() {
+        let start = "version: 0.5.1\r\npresentations:\r\n  - type: home\r\n";
+        let rest = "    audio: master.atmos.audio\r\n    metadata: master.atmos.metadata\r\n    objects:\r\n      - ID: 14";
+        for label in [
+            "DTS:X-7.1.4+1",
+            "DTS:X-7.1.4+2",
+            "DTS:X-7.1.4+3",
+            "DTS:X-7.1.4+4",
+            "DTS:X-7.1.4+5",
+            "DTS:X-5.1+1",
+        ] {
+            let header = format!("{start}    sourceCodec: {label}\r\n{rest}");
+            assert_eq!(encoder_compatible_header(&header), format!("{start}{rest}"));
+        }
+        for label in ["DTS:X-7.1.4", "DTS:X-7.1.5", "DTS:X-unknown"] {
+            let header = format!("{start}    sourceCodec: {label}\r\n{rest}");
+            assert_eq!(encoder_compatible_header(&header), header);
+        }
+    }
 }

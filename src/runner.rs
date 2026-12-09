@@ -594,6 +594,9 @@ impl Job<'_> {
         } else {
             None
         };
+        tools::prepare_encoder_master(&master).map_err(|error| {
+            format!("Could not prepare the decoded master for encoding: {error}")
+        })?;
         let partial = self.work.join(format!("export.{}", preset.extension()));
         let encode_report = self.step(
             Stage::Encode,
