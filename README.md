@@ -15,7 +15,7 @@ cannot produce those mixes for the full track, XFold stops before saving it.
 
 ## Install and use
 
-**[Download XFold for Windows x64](https://github.com/VulcanGH/XFold/releases/download/v1.0.0/XFold-1.0.0-windows-x64-setup.exe)** · [Release notes and checksums](https://github.com/VulcanGH/XFold/releases/latest)
+**[Download XFold for Windows x64](https://github.com/VulcanGH/XFold/releases/download/v1.0.1/XFold-1.0.1-windows-x64-setup.exe)** · [Release notes and checksums](https://github.com/VulcanGH/XFold/releases/latest)
 
 Run Setup on Windows 10 version 1809 or later and approve the administrator
 prompt. Setup installs to `C:\Program Files\XFold` by default and downloads
@@ -41,8 +41,8 @@ installer and run Setup again.
 
 If you have an older per-user preview, uninstall it from Windows **Installed apps**
 before running Setup. Your preferences and exports are stored separately.
-For future updates from the unsigned v1.0.0 release, download and run the new
-installer from GitHub Releases.
+For updates from an unsigned release, download and run the new installer from
+GitHub Releases.
 
 ## Build from source
 
